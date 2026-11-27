@@ -144,6 +144,9 @@ pub struct Order {
     pub pay_deadline: i64,
     pub paid_at: i64,
     pub closed_at: i64,
+    /// Sender or recipient who opened the dispute. Default if none.
+    pub disputed_by: Pubkey,
+    pub disputed_at: i64,
     pub proof_hash: [u8; 32],
     pub state: OrderState,
     pub bump: u8,

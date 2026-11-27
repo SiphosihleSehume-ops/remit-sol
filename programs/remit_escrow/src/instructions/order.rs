@@ -50,6 +50,9 @@ pub struct CreateOrder<'info> {
         token::token_program = token_program,
     )]
     pub vault: Account<'info, TokenAccount>,
+    /// Required (and must match config) when amount > high_value_limit.
+    /// Off-chain, it co-signs only after a fresh second factor.
+    pub risk_signer: Option<Signer<'info>>,
     pub token_program: Program<'info, Token>,
     pub system_program: Program<'info, System>,
 }
@@ -79,8 +82,12 @@ pub fn create_order(ctx: Context<CreateOrder>, args: CreateOrderArgs) -> Result<
     );
     require!(args.expected_fee_bps == cfg.fee_bps, EscrowError::FeeMismatch);
 
-    // Phase 1: high-value orders are rejected until the risk signer lands (phase 2).
-    require!(args.amount <= cfg.high_value_limit, EscrowError::RiskSignerRequired);
+    // A provided risk signer must always be the configured one.
+    if let Some(rs) = &ctx.accounts.risk_signer {
+        require_keys_eq!(rs.key(), cfg.risk_signer, EscrowError::WrongRiskSigner);
+    }
+    let high_value = args.amount > cfg.high_value_limit;
+    require!(!high_value || ctx.accounts.risk_signer.is_some(), EscrowError::RiskSignerRequired);
 
     let fee = bps_of(args.amount, cfg.fee_bps)?;
     let penalty = bps_of(args.amount, cfg.penalty_bps)?;
@@ -121,13 +128,15 @@ pub fn create_order(ctx: Context<CreateOrder>, args: CreateOrderArgs) -> Result<
         payout_ngn_kobo: payout,
         pay_window: cfg.pay_window,
         dispute_window: cfg.dispute_window,
-        high_value: false,
+        high_value,
         created_at: now,
         accept_deadline,
         accepted_at: 0,
         pay_deadline: 0,
         paid_at: 0,
         closed_at: 0,
+        disputed_by: Pubkey::default(),
+        disputed_at: 0,
         proof_hash: [0; 32],
         state: OrderState::Funded,
         bump: ctx.bumps.order,

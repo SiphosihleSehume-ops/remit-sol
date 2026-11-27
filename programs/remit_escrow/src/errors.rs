@@ -67,4 +67,17 @@ pub enum EscrowError {
     AgentAccountsRequired,
     #[msg("Bond vault does not belong to the agent")]
     WrongBondVault,
+
+    #[msg("Risk signer does not match the configured risk signer")]
+    WrongRiskSigner,
+    #[msg("Signer is not the order's recipient")]
+    NotRecipient,
+    #[msg("Only the sender or recipient can dispute")]
+    NotOrderParty,
+    #[msg("Dispute window has closed")]
+    DisputeWindowClosed,
+    #[msg("Signer is not the arbiter")]
+    NotArbiter,
+    #[msg("Arbiter cannot be the sender, recipient or agent")]
+    ArbiterIsParty,
 }

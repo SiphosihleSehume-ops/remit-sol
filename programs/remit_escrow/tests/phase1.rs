@@ -1,4 +1,5 @@
 //! Phase 1: config, agents, bonds, create, accept, mark_paid, release, refund.
+//! (Risk-signer success paths are in phase2.rs.)
 mod common;
 
 use anchor_lang::prelude::Pubkey;
@@ -276,7 +277,7 @@ fn unexpected_rates_or_fee_are_rejected() {
 }
 
 #[test]
-fn high_value_order_rejected_until_risk_signer_exists() {
+fn high_value_order_without_risk_signer_is_rejected() {
     let mut env = env();
     let sender = env.new_user();
     let r = env.new_user();

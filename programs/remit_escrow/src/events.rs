@@ -35,6 +35,19 @@ pub struct OrderReleased {
 }
 
 #[event]
+pub struct OrderDisputed {
+    pub order: Pubkey,
+    pub by: Pubkey,
+}
+
+#[event]
+pub struct DisputeResolved {
+    pub order: Pubkey,
+    pub arbiter: Pubkey,
+    pub ruling: crate::instructions::Ruling,
+}
+
+#[event]
 pub struct OrderRefunded {
     pub order: Pubkey,
     pub sender: Pubkey,

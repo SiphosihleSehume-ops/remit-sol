@@ -379,6 +379,10 @@ impl Env {
     }
 
     pub fn ix_create_order(&self, sender: &Pubkey, args: CreateOrderArgs) -> Instruction {
+        self.ix_create_order_risk(sender, args, None)
+    }
+
+    pub fn ix_create_order_risk(&self, sender: &Pubkey, args: CreateOrderArgs, risk_signer: Option<Pubkey>) -> Instruction {
         let order = order_pda(sender, args.order_id);
         Instruction {
             program_id: PROGRAM_ID,
@@ -390,11 +394,78 @@ impl Env {
                 sender_token: ata(sender, &self.mint),
                 order,
                 vault: vault_pda(&order),
+                risk_signer,
                 token_program: TOKEN_PROGRAM,
                 system_program: SYSTEM_PROGRAM,
             }
             .to_account_metas(None),
             data: remit_escrow::instruction::CreateOrder { args }.data(),
+        }
+    }
+
+    pub fn ix_confirm_receipt(&self, recipient: &Pubkey, payer: &Pubkey, order: &Pubkey) -> Instruction {
+        let o = self.order(order);
+        let r = ReleaseOverrides::honest(&o, self.mint);
+        Instruction {
+            program_id: PROGRAM_ID,
+            accounts: remit_escrow::accounts::ConfirmReceipt {
+                recipient: *recipient,
+                payer: *payer,
+                order: *order,
+                vault: vault_pda(order),
+                mint: self.mint,
+                agent: agent_pda(&r.agent_authority),
+                agent_authority: r.agent_authority,
+                agent_token: r.agent_token,
+                treasury: r.treasury,
+                treasury_token: r.treasury_token,
+                fee_payer: r.fee_payer,
+                token_program: TOKEN_PROGRAM,
+                associated_token_program: ATA_PROGRAM,
+                system_program: SYSTEM_PROGRAM,
+            }
+            .to_account_metas(None),
+            data: remit_escrow::instruction::ConfirmReceipt {}.data(),
+        }
+    }
+
+    pub fn ix_dispute(&self, party: &Pubkey, order: &Pubkey) -> Instruction {
+        Instruction {
+            program_id: PROGRAM_ID,
+            accounts: remit_escrow::accounts::OpenDispute { party: *party, order: *order }.to_account_metas(None),
+            data: remit_escrow::instruction::Dispute {}.data(),
+        }
+    }
+
+    pub fn resolve_accounts(&self, arbiter: &Pubkey, payer: &Pubkey, order: &Pubkey) -> remit_escrow::accounts::ResolveDispute {
+        let o = self.order(order);
+        remit_escrow::accounts::ResolveDispute {
+            arbiter: *arbiter,
+            payer: *payer,
+            config: config_pda(),
+            order: *order,
+            vault: vault_pda(order),
+            mint: self.mint,
+            agent: agent_pda(&o.agent),
+            bond_vault: bond_vault_pda(&o.agent),
+            agent_authority: o.agent,
+            agent_token: ata(&o.agent, &self.mint),
+            treasury: o.treasury,
+            treasury_token: ata(&o.treasury, &self.mint),
+            sender: o.sender,
+            sender_token: ata(&o.sender, &self.mint),
+            fee_payer: o.fee_payer,
+            token_program: TOKEN_PROGRAM,
+            associated_token_program: ATA_PROGRAM,
+            system_program: SYSTEM_PROGRAM,
+        }
+    }
+
+    pub fn ix_resolve(&self, accounts: remit_escrow::accounts::ResolveDispute, ruling: remit_escrow::instructions::Ruling) -> Instruction {
+        Instruction {
+            program_id: PROGRAM_ID,
+            accounts: accounts.to_account_metas(None),
+            data: remit_escrow::instruction::ResolveDispute { ruling }.data(),
         }
     }
 
