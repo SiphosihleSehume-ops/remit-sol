@@ -1,0 +1,39 @@
+[package]
+name = "remit_escrow"
+version = "0.1.0"
+description = "remit-sol escrow with bonded payout agents (devnet)"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "remit_escrow"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+custom-heap = []
+custom-panic = []
+anchor-debug = []
+
+[dependencies]
+anchor-lang = { version = "=1.2.2", default-features = false, features = ["init-if-needed", "solana-v4"] }
+anchor-spl = { version = "=1.2.2", default-features = false, features = ["token", "token_2022", "associated_token", "solana-v4"] }
+
+[dev-dependencies]
+litesvm = "0.18.2"
+solana-account = "4.7"
+solana-clock = "3.2.1"
+solana-keypair = "3.1.2"
+solana-loader-v3-interface = "8.0.1"
+solana-message = "4.2"
+solana-signer = "3.0.1"
+solana-transaction = "4.1"
+solana-transaction-error = "3.4"
+solana-instruction = "3.5"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

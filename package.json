@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "program:build": "bash scripts/build-program.sh",
+    "program:test": "bash scripts/build-program.sh && cargo test -p remit_escrow",
+    "test:quote": "tsx scripts/test-quote.ts"
   },
   "dependencies": {
     "@privy-io/node": "^0.42.0",

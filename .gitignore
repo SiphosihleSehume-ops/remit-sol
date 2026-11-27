@@ -40,3 +40,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# solana / anchor
+/target/
+.anchor/
+test-ledger/
+# Keypairs never belong in the repo (program + role keys live in ~/.config/remit-sol)
+*-keypair.json
+*keypair*.json
+id.json
+
+# local Claude Code settings
+.claude/settings.local.json*

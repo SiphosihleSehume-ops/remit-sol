@@ -1,0 +1,20 @@
+[toolchain]
+anchor_version = "1.2.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+remit_escrow = "ACtjHqptPYYC5cKDijVxrsndRjzD5JcTAZzkQWjLUXqR"
+
+[programs.devnet]
+remit_escrow = "ACtjHqptPYYC5cKDijVxrsndRjzD5JcTAZzkQWjLUXqR"
+
+[provider]
+cluster = "devnet"
+# Deployer/upgrade-authority key, kept outside the repo (created in phase 3).
+wallet = "~/.config/remit-sol/upgrade-authority.json"
+
+[scripts]
+test = "cargo test -p remit_escrow"
