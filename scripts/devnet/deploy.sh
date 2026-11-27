@@ -16,8 +16,10 @@ UA_PUB="$(solana-keygen pubkey "$UA")"
 echo "program            $PROGRAM_ID"
 echo "upgrade authority  $UA_PUB  balance: $($S balance)"
 
+# On failure the CLI prints the buffer address; close it to recover its SOL:
+#   solana -u devnet -k ~/.config/remit-sol/upgrade-authority.json program close <BUFFER> --bypass-warning
 # Program data + a temporary buffer of the same size (refunded after deploy).
-NEED_LAMPORTS=$(( $($S rent "$(( $(stat -c %s "$SO") + 45 ))" --lamports | awk '{print $(NF-1)}') * 2 + 50000000 ))
+NEED_LAMPORTS=$(( $($S rent "$(( $(stat -c %s "$SO") + 45 ))" --lamports | grep -oE '[0-9]+' | head -1) * 2 + 50000000 ))
 HAVE_LAMPORTS=$($S balance --lamports | awk '{print $1}')
 if [ "$HAVE_LAMPORTS" -lt "$NEED_LAMPORTS" ]; then
   echo "need ~$(( NEED_LAMPORTS / 1000000000 )).$(( NEED_LAMPORTS % 1000000000 / 10000000 )) SOL on $UA_PUB before deploying" >&2
@@ -27,8 +29,9 @@ fi
 $S program deploy "$SO" \
   --program-id "$PROGRAM_KP" \
   --upgrade-authority "$UA" \
-  --use-rpc \
-  --with-compute-unit-price 1000
+  --use-tpu-client \
+  --max-sign-attempts 100 \
+  --with-compute-unit-price 10000
 
 $S program show "$PROGRAM_ID"
 

@@ -49,8 +49,8 @@ may be a sender, recipient or agent.
 ## Phases
 
 1. **Program core** — config, agents, bonds, create, accept, mark_paid, release, refund. ✅ `4e0d8aa`
-2. **Disputes + risk** — confirm_receipt, dispute, resolve_dispute (agent or sender only), risk signer above the limit. ✅
-3. Devnet deploy; program address + deploy signature in README.
+2. **Disputes + risk** — confirm_receipt, dispute, resolve_dispute (agent or sender only), risk signer above the limit. ✅ `0b3aef5`
+3. **Devnet deploy** — program, config and signatures in README. ✅
 4. Codama client, web demo, fee-payer service (checks every instruction, rate-limits users),
    scheduled release/refund job; pregenerate recipient Privy wallets by phone.
 5. README (incl. PIN caveat), `.env.example`, demo video (< 3 min), live demo link; WhatsApp if time remains.
