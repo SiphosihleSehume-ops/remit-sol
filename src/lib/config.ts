@@ -27,18 +27,28 @@ const envSchema = z.object({
 
   NEXT_PUBLIC_PRIVY_APP_ID: z.string().min(5),
   PRIVY_APP_SECRET: z.string().min(10),
-  PRIVY_AUTHORIZATION_PRIVATE_KEY: z.string().min(10),
-  PRIVY_SIGNER_KEY_QUORUM_ID: z.string().min(5),
+  // No server-side signing for users: users sign their own actions.
 
   SOLANA_RPC_URL: z.url(),
+  SOLANA_WS_URL: z.url().optional(),
   SOLANA_USDC_MINT: z.string().min(32).max(44),
+  /** JSON byte array (solana-keygen). Pays fees + rent; never a party to orders. */
   SPONSOR_PRIVATE_KEY: z.string().min(20),
+  /** JSON byte array. Co-signs high-value orders after a fresh second factor. */
+  RISK_SIGNER_PRIVATE_KEY: z.string().min(20).optional(),
+  /** Bearer secret for the scheduled release/refund job (Vercel Cron sends it). */
+  CRON_SECRET: z.string().min(16).optional(),
+  SPONSOR_MAX_CU_LIMIT: intFromString.default(400_000),
+  SPONSOR_MAX_CU_PRICE: z.coerce.bigint().default(50_000n),
+  SPONSOR_CU_PRICE: z.coerce.bigint().default(5_000n),
+  SPONSOR_SUBMITS_PER_MINUTE: intFromString.default(10),
 
-  WHATSAPP_ACCESS_TOKEN: z.string().min(10),
-  WHATSAPP_PHONE_NUMBER_ID: z.string().min(5),
+  // WhatsApp is optional (phase 5).
+  WHATSAPP_ACCESS_TOKEN: z.string().min(10).optional(),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().min(5).optional(),
   WHATSAPP_BUSINESS_ACCOUNT_ID: z.string().optional(),
-  WHATSAPP_APP_SECRET: z.string().min(10),
-  WHATSAPP_VERIFY_TOKEN: z.string().min(8),
+  WHATSAPP_APP_SECRET: z.string().min(10).optional(),
+  WHATSAPP_VERIFY_TOKEN: z.string().min(8).optional(),
   WHATSAPP_GRAPH_VERSION: z.string().default("v23.0"),
 
   NGN_PER_ZAR: microDecimal.default(45_000_000n),

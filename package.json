@@ -14,7 +14,8 @@
     "program:client": "node scripts/codama.mjs",
     "e2e:local": "tsx scripts/e2e-local.ts",
     "devnet:deploy": "bash scripts/devnet/deploy.sh",
-    "devnet:init": "tsx scripts/devnet/init-config.ts"
+    "devnet:init": "tsx scripts/devnet/init-config.ts",
+    "test:ts": "tsx --test tests/*.test.ts && tsx scripts/test-quote.ts"
   },
   "dependencies": {
     "@privy-io/node": "^0.42.0",
@@ -27,6 +28,7 @@
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "server-only": "0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
