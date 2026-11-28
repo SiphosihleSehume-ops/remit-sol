@@ -15,7 +15,8 @@
     "e2e:local": "tsx scripts/e2e-local.ts",
     "devnet:deploy": "bash scripts/devnet/deploy.sh",
     "devnet:init": "tsx scripts/devnet/init-config.ts",
-    "test:ts": "tsx --test tests/*.test.ts && tsx scripts/test-quote.ts"
+    "test:ts": "tsx --test tests/*.test.ts && tsx scripts/test-quote.ts",
+    "check:env": "tsx --env-file=.env.local scripts/check-env.ts"
   },
   "dependencies": {
     "@privy-io/node": "^0.42.0",

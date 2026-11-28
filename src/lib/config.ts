@@ -71,9 +71,14 @@ export type Env = z.infer<typeof envSchema>;
 let cached: Env | undefined;
 
 /** Full validated env. Throws a readable error listing every bad/missing variable. */
+/** `FOO=` in an env file means "unset", not an empty value. */
+function withoutBlanks(source: NodeJS.ProcessEnv) {
+  return Object.fromEntries(Object.entries(source).filter(([, v]) => v !== undefined && v.trim() !== ""));
+}
+
 export function env(): Env {
   if (cached) return cached;
-  const parsed = envSchema.safeParse(process.env);
+  const parsed = envSchema.safeParse(withoutBlanks(process.env));
   if (!parsed.success) {
     const lines = parsed.error.issues.map(
       (i) => `  - ${i.path.join(".")}: ${i.message}`,
@@ -93,7 +98,7 @@ const conversionSchema = envSchema.pick({
 });
 
 export function conversionConfig() {
-  const c = conversionSchema.parse(process.env);
+  const c = conversionSchema.parse(withoutBlanks(process.env));
   return {
     ngnPerZarMicro: c.NGN_PER_ZAR,
     zarPerUsdMicro: c.ZAR_PER_USD,
