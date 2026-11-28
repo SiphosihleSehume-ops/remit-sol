@@ -52,3 +52,6 @@ id.json
 
 # local Claude Code settings
 .claude/settings.local.json*
+
+# Supabase CLI local state (contains project/pooler connection info)
+supabase/.temp/
