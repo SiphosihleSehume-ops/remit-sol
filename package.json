@@ -17,7 +17,8 @@
     "devnet:init": "tsx scripts/devnet/init-config.ts",
     "test:ts": "tsx --test tests/*.test.ts && tsx scripts/test-quote.ts",
     "check:env": "tsx --env-file=.env.local scripts/check-env.ts",
-    "devnet:approve-agent": "tsx --env-file=.env.local scripts/devnet/approve-agent.ts"
+    "devnet:approve-agent": "tsx --env-file=.env.local scripts/devnet/approve-agent.ts",
+    "devnet:rates": "tsx --env-file=.env.local scripts/devnet/rates.ts"
   },
   "dependencies": {
     "@privy-io/node": "^0.42.0",
