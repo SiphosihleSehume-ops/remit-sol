@@ -11,6 +11,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f5c45" };
 
+// The whole app sits behind a browser-only Privy login, so its static shell is
+// just the header (the Suspense fallback below). Opt out of dev-time
+// instant-navigation/static-shell validation, which can't see past that.
+export const instant = false;
+
 function ShellFallback() {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4">

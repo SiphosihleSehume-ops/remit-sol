@@ -30,7 +30,7 @@ export default function Home() {
           <p className="mt-1 text-sm text-muted">2% fee, added on top</p>
         </div>
         <button className="btn btn-primary" onClick={() => login()}>
-          Log in with your phone
+          Log in with your email
         </button>
         <p className="text-xs text-muted">
           Demo on Solana devnet. USDC moves for real on devnet; the naira payout is simulated.
@@ -48,12 +48,13 @@ export default function Home() {
     );
   }
   if (!me) return <Shell><Spinner label="Setting up your account" /></Shell>;
-  if (!me.hasPin) return <PinSetup onDone={() => void refresh()} />;
+  if (!me.hasPin) return <PinSetup hasPhone={!!me.phone} onDone={() => void refresh()} />;
   return <Dashboard isAgent={!!me.agent} wallet={me.wallet} usdc={me.usdc} />;
 }
 
-function PinSetup({ onDone }: { onDone: () => void }) {
+function PinSetup({ hasPhone, onDone }: { hasPhone: boolean; onDone: () => void }) {
   const api = useApi();
+  const [phone, setPhone] = useState("+27");
   const [pin, setPin] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
@@ -64,6 +65,8 @@ function PinSetup({ onDone }: { onDone: () => void }) {
     setBusy(true);
     setError(null);
     try {
+      // WhatsApp number is optional for now and saved unverified.
+      if (!hasPhone && phone.replace(/\D/g, "").length > 4) await api("/api/profile", { body: { phone } });
       await api("/api/pin", { body: { pin } });
       onDone();
     } catch (e) {
@@ -75,7 +78,15 @@ function PinSetup({ onDone }: { onDone: () => void }) {
 
   return (
     <Shell>
-      <h1 className="mt-6 text-2xl font-semibold tracking-tight">Choose a PIN</h1>
+      <h1 className="mt-6 text-2xl font-semibold tracking-tight">Finish setting up</h1>
+      {!hasPhone && (
+        <label className="block">
+          <span className="label">Your WhatsApp number (optional)</span>
+          <input className="field money" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" />
+          <span className="mt-1 block text-xs text-muted">For receipts on WhatsApp. You log in with email.</span>
+        </label>
+      )}
+      <h2 className="text-lg font-semibold tracking-tight">Choose a PIN</h2>
       <p className="text-muted">You&apos;ll enter it every time you send money. 4 to 6 digits.</p>
       <PinField value={pin} onChange={setPin} autoFocus />
       <PinField value={confirm} onChange={setConfirm} label="Enter it again" />

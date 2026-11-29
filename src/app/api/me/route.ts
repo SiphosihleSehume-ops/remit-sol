@@ -15,7 +15,9 @@ export const POST = handle(async (req) => {
     fetchMaybeToken(rpc, await ata(user.wallet, config.mint)),
   ]);
   return json({
+    email: user.email,
     phone: user.phone,
+    phoneVerified: user.phoneVerified,
     wallet: user.wallet,
     usdc: formatUsdc(token.exists ? token.data.amount : 0n),
     hasPin: await hasPin(user.id),

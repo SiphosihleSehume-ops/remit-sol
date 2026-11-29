@@ -11,7 +11,8 @@ import { useSponsored } from "@/lib/client/sponsored";
 interface Recipient {
   id: string;
   full_name: string;
-  phone_number: string;
+  email: string | null;
+  phone_number: string | null;
 }
 
 interface Quote {
@@ -51,6 +52,7 @@ function PickRecipient({ onPick }: { onPick: (r: Recipient) => void }) {
   const [list, setList] = useState<Recipient[] | null>(null);
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("+234");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,7 +72,7 @@ function PickRecipient({ onPick }: { onPick: (r: Recipient) => void }) {
     setBusy(true);
     setError(null);
     try {
-      const { recipient } = await api<{ recipient: Recipient }>("/api/recipients", { body: { fullName: name, phone } });
+      const { recipient } = await api<{ recipient: Recipient }>("/api/recipients", { body: { fullName: name, email, phone } });
       onPick(recipient);
     } catch (e) {
       setError((e as Error).message);
@@ -90,7 +92,7 @@ function PickRecipient({ onPick }: { onPick: (r: Recipient) => void }) {
               <li key={r.id}>
                 <button onClick={() => onPick(r)} className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-bg">
                   <span className="font-medium">{r.full_name}</span>
-                  <span className="money text-sm text-muted">{r.phone_number}</span>
+                  <span className="truncate text-sm text-muted">{r.email ?? r.phone_number}</span>
                 </button>
               </li>
             ))}
@@ -105,12 +107,16 @@ function PickRecipient({ onPick }: { onPick: (r: Recipient) => void }) {
             <input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
           </label>
           <label className="block">
-            <span className="label">Their Nigerian phone number</span>
+            <span className="label">Their email</span>
+            <input className="field" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" autoComplete="email" type="email" />
+            <span className="mt-1 block text-xs text-muted">They log in with this email to confirm the money arrived.</span>
+          </label>
+          <label className="block">
+            <span className="label">Their WhatsApp number (optional)</span>
             <input className="field money" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" />
           </label>
-          <p className="text-sm text-muted">We&apos;ll text them a link to confirm when the money arrives.</p>
           {error && <Notice tone="error">{error}</Notice>}
-          <button className="btn btn-primary" disabled={busy || name.trim().length < 2 || phone.length < 12} onClick={add}>
+          <button className="btn btn-primary" disabled={busy || name.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(email.trim())} onClick={add}>
             {busy ? "Adding…" : "Continue"}
           </button>
           {list && list.length > 0 && (

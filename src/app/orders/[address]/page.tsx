@@ -58,8 +58,8 @@ function OrderScreen({ address }: { address: string }) {
     return (
       <Shell>
         <h1 className="mt-6 text-2xl font-semibold tracking-tight">Log in to see this transfer</h1>
-        <p className="text-muted">Use the phone number the money was sent to or from.</p>
-        <button className="btn btn-primary" onClick={() => login()}>Log in with your phone</button>
+        <p className="text-muted">Use the email address the money was sent to or from.</p>
+        <button className="btn btn-primary" onClick={() => login()}>Log in with your email</button>
       </Shell>
     );
   }

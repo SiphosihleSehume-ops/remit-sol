@@ -7,16 +7,35 @@ import { HttpError } from "./http";
 export interface AppUser {
   id: string;
   privyUserId: string;
-  phone: string;
+  email: string;
+  phone: string | null;
+  phoneVerified: boolean;
   wallet: Address;
   fullName: string | null;
 }
 
-type Row = { id: string; privy_user_id: string; phone_number: string; wallet_address: string | null; full_name: string | null };
+type Row = {
+  id: string;
+  privy_user_id: string;
+  email: string;
+  phone_number: string | null;
+  phone_verified: boolean;
+  wallet_address: string | null;
+  full_name: string | null;
+};
+const COLS = "id,privy_user_id,email,phone_number,phone_verified,wallet_address,full_name";
 
 const toUser = (r: Row): AppUser => {
   if (!r.wallet_address) throw new HttpError(409, "no_wallet", "Your wallet is still being set up. Try again in a moment.");
-  return { id: r.id, privyUserId: r.privy_user_id, phone: r.phone_number, wallet: address(r.wallet_address), fullName: r.full_name };
+  return {
+    id: r.id,
+    privyUserId: r.privy_user_id,
+    email: r.email,
+    phone: r.phone_number,
+    phoneVerified: r.phone_verified,
+    wallet: address(r.wallet_address),
+    fullName: r.full_name,
+  };
 };
 
 /**
@@ -28,7 +47,7 @@ export async function requireUser(req: Request): Promise<AppUser> {
   const db = supabaseAdmin();
   const { data, error } = await db
     .from("users")
-    .select("id,privy_user_id,phone_number,wallet_address,full_name")
+    .select(COLS)
     .eq("privy_user_id", privyUserId)
     .maybeSingle<Row>();
   if (error) throw error;
@@ -36,19 +55,15 @@ export async function requireUser(req: Request): Promise<AppUser> {
   return toUser(await syncFromPrivy(privyUserId));
 }
 
-/** Create or refresh the `users` row from Privy (phone + embedded Solana wallet). */
+/** Create or refresh the `users` row from Privy (email + embedded Solana wallet). */
 export async function syncFromPrivy(privyUserId: string): Promise<Row> {
   const p = await getPrivyUser(privyUserId);
-  if (!p.phone) throw new AuthError("log in with your phone number");
+  if (!p.email) throw new AuthError("log in with your email address");
   const db = supabaseAdmin();
-  // A recipient may already exist as a pregenerated Privy user with a `users` row keyed by phone.
   const { data, error } = await db
     .from("users")
-    .upsert(
-      { phone_number: p.phone, privy_user_id: p.id, wallet_address: p.solanaWallet },
-      { onConflict: "phone_number" },
-    )
-    .select("id,privy_user_id,phone_number,wallet_address,full_name")
+    .upsert({ privy_user_id: p.id, email: p.email, wallet_address: p.solanaWallet }, { onConflict: "privy_user_id" })
+    .select(COLS)
     .single<Row>();
   if (error) throw error;
   return data;

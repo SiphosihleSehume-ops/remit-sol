@@ -6,7 +6,9 @@ import { usePrivy } from "@privy-io/react-auth";
 import { ApiError, useApi } from "./api";
 
 export interface Me {
-  phone: string;
+  email: string;
+  phone: string | null;
+  phoneVerified: boolean;
   wallet: string;
   usdc: string;
   hasPin: boolean;

@@ -88,8 +88,11 @@ async function main() {
   } else {
     ok("app id + secret accepted");
     const app = (await res.json()) as Record<string, unknown>;
-    if (app.sms_auth === true) ok("SMS login enabled");
-    else bad("SMS login is not enabled (dashboard: Login methods -> SMS)");
+    if (app.email_auth === true) ok("email login enabled");
+    else bad("email login is not enabled (dashboard: Login methods -> Email)");
+    // Privy's default SMS regions exclude +27 / +234, so SMS is not used for now.
+    const wallets_login = (app as { wallet_auth?: boolean }).wallet_auth;
+    if (wallets_login) warn("external wallet login is on; turn it off (Login methods -> Wallet) to silence the connector warning");
     const wallets = JSON.stringify(app.embedded_wallet_config ?? {});
     if (/solana/i.test(wallets)) ok("embedded wallet config mentions Solana");
     else warn("could not confirm Solana embedded wallets are enabled; check the dashboard");

@@ -11,15 +11,15 @@ export function Providers({ appId, children }: { appId: string; children: React.
     <PrivyProvider
       appId={appId}
       config={{
-        loginMethods: ["sms"],
+        // Email for now: Privy SMS doesn't cover +27/+234. See docs/ESCROW_PLAN.md.
+        loginMethods: ["email"],
         appearance: {
           theme: "light",
           accentColor: "#0f5c45",
-          landingHeader: "Log in with your phone",
-          loginMessage: "We'll text you a code.",
+          landingHeader: "Log in with your email",
+          loginMessage: "We'll email you a 6-digit code.",
           walletChainType: "solana-only",
         },
-        intl: { defaultCountry: "ZA" },
         embeddedWallets: {
           solana: { createOnLogin: "all-users" },
           // Our own confirm screen replaces Privy's wallet popups.

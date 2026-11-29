@@ -34,6 +34,7 @@ export async function verifyRequest(req: Request): Promise<{ privyUserId: string
 
 export interface PrivyUserSummary {
   id: string;
+  email: string | null;
   phone: string | null;
   /** The user's Privy embedded Solana wallet, if any. */
   solanaWallet: Address | null;
@@ -43,6 +44,7 @@ type LinkedAccount = {
   type: string;
   phoneNumber?: string;
   number?: string;
+  /** Email address, or wallet address for wallet accounts. */
   address?: string;
   chain_type?: string;
   connector_type?: string;
@@ -51,11 +53,13 @@ type LinkedAccount = {
 
 function summarize(user: { id: string; linked_accounts: LinkedAccount[] }): PrivyUserSummary {
   const phone = user.linked_accounts.find((a) => a.type === "phone");
+  const email = user.linked_accounts.find((a) => a.type === "email");
   const wallet = user.linked_accounts.find(
     (a) => a.type === "wallet" && a.chain_type === "solana" && (a.connector_type === "embedded" || a.wallet_client_type === "privy"),
   );
   return {
     id: user.id,
+    email: email?.address ? normalizeEmail(email.address) : null,
     phone: phone ? normalizePhone(phone.phoneNumber ?? phone.number ?? "") : null,
     solanaWallet: wallet?.address ? address(wallet.address) : null,
   };
@@ -87,13 +91,13 @@ export async function getPrivyUser(privyUserId: string): Promise<PrivyUserSummar
 }
 
 /**
- * Recipient onboarding: find the Privy user for this phone, or create one
+ * Recipient onboarding: find the Privy user for this email, or create one
  * with a pregenerated embedded Solana wallet. When the recipient later logs
- * in by SMS with the same number, Privy gives them this same wallet.
+ * in with the same email, Privy gives them this same wallet.
  */
-export async function findOrCreateUserByPhone(phoneE164: string): Promise<PrivyUserSummary> {
-  const number = normalizePhone(phoneE164);
-  const found = await rest<PrivyUser>("POST", "/v1/users/phone/number", { number });
+export async function findOrCreateUserByEmail(emailInput: string): Promise<PrivyUserSummary> {
+  const address = normalizeEmail(emailInput);
+  const found = await rest<PrivyUser>("POST", "/v1/users/email/address", { address });
   if (found.data) {
     const s = summarize(found.data);
     if (s.solanaWallet) return s;
@@ -103,7 +107,7 @@ export async function findOrCreateUserByPhone(phoneE164: string): Promise<PrivyU
     return summarize(created.data ?? found.data);
   }
   const created = await rest<PrivyUser>("POST", "/v1/users", {
-    linked_accounts: [{ type: "phone", number }],
+    linked_accounts: [{ type: "email", address }],
     wallets: [{ chain_type: "solana" }],
   });
   if (!created.data) throw new Error("Privy user creation returned no user");
@@ -116,4 +120,10 @@ export function normalizePhone(input: string): string {
   const e164 = digits.startsWith("+") ? digits : `+${digits}`;
   if (!/^\+[1-9]\d{7,14}$/.test(e164)) throw new AuthError("invalid phone number");
   return e164;
+}
+
+export function normalizeEmail(input: string): string {
+  const e = input.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || e.length > 254) throw new AuthError("invalid email address");
+  return e;
 }
