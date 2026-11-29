@@ -5,6 +5,9 @@ use crate::errors::EscrowError;
 use crate::settle::{transfer_signed, AgentSeeds};
 use crate::state::*;
 
+// cmx0tsgul001u0gl62q6yn9ak APP ID
+// App secret: privy_app_secret_4hftpVw1UcukAetopTkAkvk4hGDxErkFcx2eeJumoPdJoh83c89JwFVBrcNoVEPyzg4Sgvsyyibku7NQqKYW6yqk
+
 #[derive(Accounts)]
 pub struct RegisterAgent<'info> {
     pub authority: Signer<'info>,
@@ -123,3 +126,5 @@ pub fn withdraw_bond(ctx: Context<Bond>, amount: u64) -> Result<()> {
     agent.bonded -= amount; // checked above: amount <= bonded - reserved
     Ok(())
 }
+
+
