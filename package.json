@@ -16,12 +16,14 @@
     "devnet:deploy": "bash scripts/devnet/deploy.sh",
     "devnet:init": "tsx scripts/devnet/init-config.ts",
     "test:ts": "tsx --test tests/*.test.ts && tsx scripts/test-quote.ts",
-    "check:env": "tsx --env-file=.env.local scripts/check-env.ts"
+    "check:env": "tsx --env-file=.env.local scripts/check-env.ts",
+    "devnet:approve-agent": "tsx --env-file=.env.local scripts/devnet/approve-agent.ts"
   },
   "dependencies": {
     "@privy-io/node": "^0.42.0",
     "@privy-io/react-auth": "^3.52.1",
     "@solana-program/compute-budget": "0.12.0",
+    "@solana-program/memo": "0.10.0",
     "@solana-program/system": "0.10.0",
     "@solana-program/token": "0.9.0",
     "@solana/kit": "5.5.1",
