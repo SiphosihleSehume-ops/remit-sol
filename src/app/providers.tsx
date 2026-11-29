@@ -7,6 +7,17 @@ import { PrivyProvider } from "@privy-io/react-auth";
 /** Privy runs only in the browser; the layout's Suspense fallback is the prerendered shell. */
 export function Providers({ appId, children }: { appId: string; children: React.ReactNode }) {
   use(browser("Privy reads window and local storage."));
+  // Without an app ID Privy throws and the whole app shows a generic crash page.
+  if (!appId) {
+    return (
+      <div className="mx-auto w-full max-w-md px-4 py-10">
+        <p className="font-semibold">RemitSol isn&apos;t configured yet</p>
+        <p className="mt-2 text-sm text-muted">
+          NEXT_PUBLIC_PRIVY_APP_ID is missing on this deployment. Add it in the hosting settings and redeploy.
+        </p>
+      </div>
+    );
+  }
   return (
     <PrivyProvider
       appId={appId}
