@@ -1,8 +1,11 @@
 import { createHash } from "node:crypto";
 import { address, type Address, type Instruction } from "@solana/kit";
+import { fetchMaybeToken } from "@solana-program/token";
 import { z } from "zod";
 import { OrderState } from "@/generated/remit-escrow";
+import { formatUsdc } from "@/lib/payments/quote";
 import {
+  ata,
   buildAccept,
   buildBond,
   buildConfirmReceipt,
@@ -83,6 +86,16 @@ export const POST = handle(async (req) => {
       if (new Date(q.expires_at) <= new Date()) throw new HttpError(409, "quote_expired", "This quote expired. Get a new one.");
       if (!q.recipients?.wallet_address) throw new HttpError(409, "recipient_wallet", "Recipient wallet missing.");
       const amount = BigInt(q.usdc_amount);
+      // Escrow takes amount + fee from the sender's USDC account; say so plainly instead of failing on-chain.
+      const total = amount + (amount * BigInt(config.feeBps)) / 10_000n;
+      const balance = await fetchMaybeToken(rpc, await ata(user.wallet, config.mint));
+      if (!balance.exists || balance.data.amount < total) {
+        throw new HttpError(
+          400,
+          "insufficient_usdc",
+          `Your wallet needs ${formatUsdc(total)} devnet USDC (it has ${formatUsdc(balance.exists ? balance.data.amount : 0n)}). Open "Test funds" on the home screen to get some.`,
+        );
+      }
       needsRiskSigner = amount > config.highValueLimit;
       ix = await buildCreateOrder({
         sender: user.wallet,
